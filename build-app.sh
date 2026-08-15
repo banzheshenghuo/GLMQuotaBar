@@ -10,14 +10,14 @@ mkdir -p "$OUT"
 swiftc -O \
     -target "$(uname -m)-apple-macos13.0" \
     -framework SwiftUI -framework AppKit -framework Security \
-    -o "$OUT/zFloatingBall" \
-    Sources/zFloatingBall/*.swift
+    -o "$OUT/GLMQuotaBar" \
+    Sources/GLMQuotaBar/*.swift
 
-APP="zFloatingBall.app"
+APP="GLMQuotaBar.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 
-cp "$OUT/zFloatingBall" "$APP/Contents/MacOS/zFloatingBall"
+cp "$OUT/GLMQuotaBar" "$APP/Contents/MacOS/GLMQuotaBar"
 
 cat > "$APP/Contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -25,11 +25,11 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key>
-    <string>zFloatingBall</string>
+    <string>GLMQuotaBar</string>
     <key>CFBundleIdentifier</key>
-    <string>com.zq.zFloatingBall</string>
+    <string>com.zq.GLMQuotaBar</string>
     <key>CFBundleName</key>
-    <string>zFloatingBall</string>
+    <string>GLMQuotaBar</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

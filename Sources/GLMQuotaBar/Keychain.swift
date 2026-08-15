@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 enum Keychain {
-    private static let service = "zFloatingBall"
+    private static let service = "GLMQuotaBar"
     private static let account = "apiKey"
 
     static func saveApiKey(_ value: String) {

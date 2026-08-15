@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 @main
-struct zFloatingBallApp: App {
+struct GLMQuotaBarApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var service = UsageService()
 

@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "zFloatingBall",
+    name: "GLMQuotaBar",
     platforms: [.macOS(.v13)],
     targets: [
         .executableTarget(
-            name: "zFloatingBall",
-            path: "Sources/zFloatingBall"
+            name: "GLMQuotaBar",
+            path: "Sources/GLMQuotaBar"
         )
     ],
     swiftLanguageVersions: [.v5]
