@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="0.1.0"
+VERSION="0.1.1"
 OUT=".build/release"
 DIST="dist"
 APP="GLMQuotaBar.app"
