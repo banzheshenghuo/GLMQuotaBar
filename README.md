@@ -32,7 +32,7 @@ macOS 菜单栏应用，实时显示智谱 GLM Coding Plan 的额度使用情况
 需要 Xcode 或 Command Line Tools（`xcode-select -install`）：
 
 ```bash
-git clone https://github.com/xxx/GLMQuotaBar.git
+git clone https://github.com/banzheshenghuo/GLMQuotaBar.git
 cd GLMQuotaBar
 ./build-app.sh
 open GLMQuotaBar.app
