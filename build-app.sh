@@ -1,25 +1,33 @@
 #!/bin/bash
 # 编译并打包为 .app（本机自用，ad-hoc 签名）
 # 说明：本机 CLT 的 SwiftPM ManifestAPI 库损坏，故直接用 swiftc 编译，不依赖 SwiftPM
+# 双架构构建：同时产出 arm64（Apple Silicon）与 x86_64（Intel）两个安装包
 set -euo pipefail
 cd "$(dirname "$0")"
 
+VERSION="0.1.0"
 OUT=".build/release"
+DIST="dist"
+APP="GLMQuotaBar.app"
+
 mkdir -p "$OUT"
 
-swiftc -O \
-    -target "$(uname -m)-apple-macos13.0" \
-    -framework SwiftUI -framework AppKit -framework Security \
-    -o "$OUT/GLMQuotaBar" \
-    Sources/GLMQuotaBar/*.swift
+# 双架构编译
+for ARCH in arm64 x86_64; do
+    swiftc -O \
+        -target "${ARCH}-apple-macos13.0" \
+        -framework SwiftUI -framework AppKit -framework Security \
+        -o "$OUT/GLMQuotaBar-$ARCH" \
+        Sources/GLMQuotaBar/*.swift
+done
 
-APP="GLMQuotaBar.app"
-rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
-
-cp "$OUT/GLMQuotaBar" "$APP/Contents/MacOS/GLMQuotaBar"
-
-cat > "$APP/Contents/Info.plist" <<'EOF'
+# 组装 .app 并打包
+make_app() {
+    local arch="$1" app_dir="$2"
+    rm -rf "$app_dir"
+    mkdir -p "$app_dir/Contents/MacOS"
+    cp "$OUT/GLMQuotaBar-$arch" "$app_dir/Contents/MacOS/GLMQuotaBar"
+    cat > "$app_dir/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -33,7 +41,7 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
+    <string>$VERSION</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>
@@ -46,6 +54,20 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 </dict>
 </plist>
 EOF
+    codesign --force --sign - "$app_dir"
+}
 
-codesign --force --sign - "$APP"
-echo "已生成 $APP"
+# 本机自用：项目根目录放当前架构的 .app
+NATIVE_ARCH="$(uname -m)"
+make_app "$NATIVE_ARCH" "$APP"
+
+# 发布用：双架构 zip
+rm -rf "$DIST"
+for ARCH in arm64 x86_64; do
+    make_app "$ARCH" "$DIST/$ARCH/$APP"
+    ditto -c -k --keepParent "$DIST/$ARCH/$APP" "$DIST/GLMQuotaBar-$VERSION-$ARCH.zip"
+done
+
+echo "已生成 ${APP}（${NATIVE_ARCH}）"
+echo "发布包："
+ls -1 "$DIST"/*.zip
